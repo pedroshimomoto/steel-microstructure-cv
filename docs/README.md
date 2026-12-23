@@ -8,6 +8,7 @@ o raciocínio sem precisar reler o código ou o histórico de conversas.
 
 | # | Bloco | Status |
 |---|---|---|
+| 00 | [Plano do projeto](00-plano.md) | 🚧 Em andamento |
 | 01 | [Dados e data loader](01-dados-e-data-loader.md) | ✅ Concluído |
 | 02 | [Condições de aquisição e protocolo de ablação](02-condicoes-de-aquisicao.md) | 📋 Planejado |
 | 03 | [Análise exploratória (EDA)](03-eda.md) | 🚧 Em andamento |

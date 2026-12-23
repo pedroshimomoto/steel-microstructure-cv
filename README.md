@@ -83,12 +83,15 @@ Requer [uv](https://docs.astral.sh/uv/) e Python 3.14.
 
 ## Roadmap
 
+Plano completo, com a ordem das fases e a divisão de trabalho: [docs/00-plano.md](docs/00-plano.md).
+
 - [x] Data loader: metadados, splits agrupados, `region_id`, Dataset PyTorch
-- [ ] EDA (`01_eda.ipynb`)
-- [ ] Baseline clássico: Random Forest com features de textura
+- [ ] Infraestrutura: registro de experimentos em `runs/`, testes dos splits, seeds
+- [ ] EDA (`01_eda.ipynb`), incluindo decisão da resolução de entrada
+- [ ] Baseline clássico: Random Forest com features de textura + baseline só de intensidade
 - [ ] CNN (ResNet18, transfer learning): baseline grayscale + normalização global
 - [ ] Ablação: augmentation, normalização por imagem, CLAHE
-- [ ] Avaliação final: por configuração, consistência entre versões, cross-microscope
+- [ ] Avaliação final: por configuração, consistência entre versões, cross-microscope, Grad-CAM
 
 ## Resultados
 
