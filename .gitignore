@@ -11,3 +11,7 @@ wheels/
 
 # Data
 data/
+# Experimentos: versiona só os JSONs
+runs/**/*.pt
+runs/**/*.pth
+models/
