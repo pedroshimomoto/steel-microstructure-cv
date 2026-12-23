@@ -86,7 +86,7 @@ Requer [uv](https://docs.astral.sh/uv/) e Python 3.14.
 Plano completo, com a ordem das fases e a divisão de trabalho: [docs/00-plano.md](docs/00-plano.md).
 
 - [x] Data loader: metadados, splits agrupados, `region_id`, Dataset PyTorch
-- [ ] Infraestrutura: registro de experimentos em `runs/`, testes dos splits, seeds
+- [x] Infraestrutura: registro de experimentos em `runs/`, testes dos splits, seeds
 - [ ] EDA (`01_eda.ipynb`), incluindo decisão da resolução de entrada
 - [ ] Baseline clássico: Random Forest com features de textura + baseline só de intensidade
 - [ ] CNN (ResNet18, transfer learning): baseline grayscale + normalização global

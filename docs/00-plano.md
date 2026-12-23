@@ -14,7 +14,7 @@ detalha as decisões.
 
 | Fase | Bloco | Entrega | Status |
 |---|---|---|---|
-| 0 | Infraestrutura | Registro de experimentos em `runs/`, testes `pytest` dos splits, `reports/figures/`, seeds | 📋 |
+| 0 | Infraestrutura | Registro de experimentos em `runs/`, testes `pytest` dos splits, `reports/figures/`, seeds | ✅ |
 | 1 | [03 — EDA](03-eda.md) | Notebook completo, figuras do README, decisão de resolução | 🚧 |
 | 2 | 04 — Baseline clássico | Textura (LBP/GLCM) + RF/LogReg, CV agrupada, baseline só de intensidade | 📋 |
 | 3 | 05 — CNN baseline | `src/train.py` por config, ResNet18, CV agrupada | 📋 |
