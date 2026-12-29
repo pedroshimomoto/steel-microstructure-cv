@@ -61,19 +61,19 @@ def load_metadata(path: Path | str = METADATA_PATH) -> pd.DataFrame:
         sheets = pd.ExcelFile(path).sheet_names
         if len(sheets) > 1:
             warnings.warn(f"Metadata has {len(sheets)} sheets {sheets}; reading only '{sheets[0]}'.")
-        df = pd.read_excel(path, sheet_name=sheets[0]) #transforma o excel em um df
+        df = pd.read_excel(path, sheet_name=sheets[0]) # read the spreadsheet into a DataFrame
     else:
         df = pd.read_csv(path)
 
     df.columns = df.columns.str.strip()
-    missing = [c for c in EXPECTED_COLUMNS if c not in df.columns] #se tiver coluna faltando das que estão predefinidas
+    missing = [c for c in EXPECTED_COLUMNS if c not in df.columns] # expected columns that are missing
     if missing:
         warnings.warn(f"Metadata is missing expected columns: {missing}")
 
     for col in CATEGORICAL_STR_COLUMNS:
         if col in df.columns:
             df[col] = df[col].astype(str).str.strip()
-    if "Phase" in df.columns: #normalizar os valores das colunas
+    if "Phase" in df.columns: # normalize the column values
         df["Phase"] = df["Phase"].str.capitalize()
     if "FileNameHarm" in df.columns:
         df["FileNameHarm"] = df["FileNameHarm"].astype(str).str.strip()
@@ -83,8 +83,8 @@ def load_metadata(path: Path | str = METADATA_PATH) -> pd.DataFrame:
 def index_images(image_dir: Path | str = IMAGE_DIR) -> dict[str, Path]:
     """Map metadata file name (stem) -> image path, searching ``image_dir`` recursively."""
     index: dict[str, Path] = {}
-    for p in Path(image_dir).rglob("*.png"): #extrai o nome da imagem e o caminho até ela de todas da pasta
-        stem = KNOWN_FILENAME_FIXES.get(p.stem, p.stem) # tenta aplicar a mudança no arquivo com o valor errado, se não for ele só retorna o nome do arquivo normal
+    for p in Path(image_dir).rglob("*.png"): # image name and path for every PNG under the folder
+        stem = KNOWN_FILENAME_FIXES.get(p.stem, p.stem) # apply the known name fix if there is one; otherwise keep the original stem
         if stem in index:
             warnings.warn(f"Duplicate image name '{stem}': {index[stem]} and {p}")
         index[stem] = p
@@ -100,7 +100,7 @@ def build_dataframe(
     df = load_metadata(metadata_path)
     index = index_images(image_dir)
 
-    df["path"] = df["FileNameHarm"].map(index) #aqui ele 'junta' o df com o index a partir da coluna 'FileNameHarm', que como é igual a coluna stem, vai juntar as colunas da imagem com o path dela
+    df["path"] = df["FileNameHarm"].map(index) # join metadata and paths: FileNameHarm matches the file stem, so each row gets its image path
     n_missing = df["path"].isna().sum()
     if n_missing:
         examples = df.loc[df["path"].isna(), "FileNameHarm"].head(5).tolist()
@@ -159,10 +159,10 @@ def filter_dataset(
     magnification: str | Iterable[str] | None = None,
 ) -> pd.DataFrame:
     """Keep only the given microscope(s) and/or magnification(s) (e.g. ``"20x"``)."""
-    mask = pd.Series(True, index=df.index) #tudo como true
-    if (ids := _as_list(microscope_id)) is not None: #identifica se tem microscope_id, se tiver atualiza a coluna de mascara usando booleanos True e False
+    mask = pd.Series(True, index=df.index) # start with every row selected
+    if (ids := _as_list(microscope_id)) is not None: # if microscope_id is given, keep only those microscopes
         mask &= df["MicroscopeID"].isin(ids)
-    if (mags := _as_list(magnification)) is not None: #mesma coisa que microscope_id, mas aqui é com magnification
+    if (mags := _as_list(magnification)) is not None: # same as microscope_id, for magnification
         mask &= df["Magnification"].isin(mags)
     return df[mask].reset_index(drop=True)
 
@@ -171,8 +171,8 @@ def _stratified_group_holdout(
     df: pd.DataFrame, size: float, group_col: str, seed: int
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Hold out roughly ``size`` of the groups, keeping the Phase ratio as close as possible."""
-    n_splits = max(2, round(1 / size)) # calcula a quantidade de divisões será feita de acordo com a fração aproximada 
-    sgkf = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=seed) # tenta dividir em proporções iguais, mas mantendo o mesmo corpo de prova
+    n_splits = max(2, round(1 / size)) # number of folds that approximates the requested fraction
+    sgkf = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=seed) # keeps the Phase ratio balanced while keeping each sample in a single fold
     rest_idx, held_idx = next(sgkf.split(df, df["label"], groups=df[group_col]))
     return df.iloc[rest_idx].reset_index(drop=True), df.iloc[held_idx].reset_index(drop=True)
 
@@ -189,12 +189,12 @@ def make_splits(
     Sizes are fractions of *groups*, not of patches. With only 20 specimens, the
     realized fractions and class balance are approximate; always print them.
     """
-    train_val, test = _stratified_group_holdout(df, test_size, group_col, seed) # train_val, valores que vão ser separados para validação e treino depois. Test já é a parte separada para teste
-    train, val = _stratified_group_holdout(train_val, val_size / (1 - test_size), group_col, seed) # como aqui o tamanho é 85% do dataset original, validação tem que ser 0,176 para corresponder 15% do dataset original
-    # train é o que sobrou (85% do dataset) 
-    groups = {name: set(part[group_col]) for name, part in # aqui cria um dicionário com (train, test, val): (groups, amostras A, B, C ...)
+    train_val, test = _stratified_group_holdout(df, test_size, group_col, seed) # test is held out first; train_val is split into train and val next
+    train, val = _stratified_group_holdout(train_val, val_size / (1 - test_size), group_col, seed) # train_val is 85% of the data, so val needs 0.15 / 0.85 ≈ 0.176 of it to be 15% of the total
+    # train is what is left
+    groups = {name: set(part[group_col]) for name, part in # split name -> set of groups (samples A, B, C, ...)
               [("train", train), ("val", val), ("test", test)]}
-    assert not groups["train"] & groups["val"], "Group leakage between train and val" #valida se teve vazamento de dados
+    assert not groups["train"] & groups["val"], "Group leakage between train and val" # check for leakage
     assert not groups["train"] & groups["test"], "Group leakage between train and test"
     assert not groups["val"] & groups["test"], "Group leakage between val and test"
     if "region_id" in df.columns:
@@ -226,7 +226,7 @@ def make_cross_microscope_splits(
     train, val, test = make_splits(source, val_size, test_size, group_col, seed)
 
     target = filter_dataset(base, microscope_id=test_microscope)
-    test_cross = target[target[group_col].isin(set(test[group_col]))].reset_index(drop=True) #separa as amostras (A, B, C ...) do microscópio de treino e usa as mesmas amostras, mas com imagens diferentes para o microscópio de treino
+    test_cross = target[target[group_col].isin(set(test[group_col]))].reset_index(drop=True) # same test samples (A, B, C, ...), imaged by the target microscope
     assert not set(test_cross[group_col]) & (set(train[group_col]) | set(val[group_col]))
     return {"train": train, "val": val, "test": test, "test_cross": test_cross}
 
@@ -248,11 +248,11 @@ def compute_normalization_stats(
     n_pixels = 0
     for path in train_df["path"]:
         arr = load_image(path, grayscale, image_size).astype(np.float64)
-        flat = arr.reshape(-1, arr.shape[-1]) #aplica essa transformação para cada pixel da imagem ter seu valor de RGB definido (ex 224 x 224 -> 50.176 linhas)
-        total = flat.sum(0) if total is None else total + flat.sum(0) #sum(0) soma todas as colunas da imagem de agora, total + sum(0) soma a anterior...
-        sq_total = (flat ** 2).sum(0) if sq_total is None else sq_total + (flat ** 2).sum(0) #mesma coisa, mas com ^2, serve pra calcular variância
-        n_pixels += flat.shape[0] #shape[0] da o numero de linhas, consequentemente o número de pixels de cada imagem
-    mean = total / n_pixels # média dos valores de cada canal
+        flat = arr.reshape(-1, arr.shape[-1]) # one row per pixel, one column per channel (e.g. 224 x 224 -> 50,176 rows)
+        total = flat.sum(0) if total is None else total + flat.sum(0) # per-channel sum for this image, accumulated over images
+        sq_total = (flat ** 2).sum(0) if sq_total is None else sq_total + (flat ** 2).sum(0) # same with squares, needed for the variance
+        n_pixels += flat.shape[0] # rows = pixels in this image
+    mean = total / n_pixels # per-channel mean
     std = np.sqrt(sq_total / n_pixels - mean ** 2)
     return mean.tolist(), std.tolist()
 
@@ -275,8 +275,8 @@ class SteelMicrostructureDataset(Dataset):
         std: Iterable[float] | None = None,
         transform=None,
     ):
-        self.paths = df["path"].tolist() #armazena caminho
-        self.labels = df["label"].astype(int).tolist() #armazena a fase
+        self.paths = df["path"].tolist() # image paths
+        self.labels = df["label"].astype(int).tolist() # phase labels
         self.image_size = image_size
         self.grayscale = grayscale
         self.out_channels = out_channels or (1 if grayscale else 3)
@@ -285,22 +285,22 @@ class SteelMicrostructureDataset(Dataset):
         self.transform = transform
 
     def __len__(self) -> int:
-        return len(self.paths) #quantidade de imagens 
+        return len(self.paths) # number of images
 
-    def __getitem__(self, idx: int) -> tuple[torch.Tensor, int]: #carrega uma imagem
+    def __getitem__(self, idx: int) -> tuple[torch.Tensor, int]: # load one image
         arr = load_image(self.paths[idx], self.grayscale, self.image_size)
-        x = torch.from_numpy(arr).permute(2, 0, 1).contiguous() #transforma a array em um tensor pytorch e troca os eixos
+        x = torch.from_numpy(arr).permute(2, 0, 1).contiguous() # NumPy (H, W, C) -> PyTorch tensor (C, H, W)
         if self.transform is not None:
             x = self.transform(x)        
         if self.mean is not None and self.std is not None:
             x = (x - self.mean) / self.std
-        if x.shape[0] == 1 and self.out_channels == 3: #cinza para 3 dimensões
+        if x.shape[0] == 1 and self.out_channels == 3: # grayscale -> 3 channels
             x = x.expand(3, -1, -1).contiguous()
         return x, self.labels[idx]
 
 
 def describe_split(name: str, part: pd.DataFrame, group_col: str = GROUP_COL) -> str:
-    counts = part["Phase"].value_counts().to_dict() #contar quantas fases tem em cada conjunto
+    counts = part["Phase"].value_counts().to_dict() # patches per phase in this split
     groups = sorted(part[group_col].unique())
     return f"{name:<10} {len(part):>5} patches | {counts} | {len(groups)} specimens {groups}"
 

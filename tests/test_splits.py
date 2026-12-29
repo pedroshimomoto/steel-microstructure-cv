@@ -8,8 +8,8 @@ from data_loader import (
     make_splits,
 )
 
-# Pula os testes quando o dataset não foi baixado (clone novo, CI).
-needs_data = pytest.mark.skipif(not RAW_DIR.exists(), reason="dataset não baixado")
+# Skip the tests when the dataset has not been downloaded (fresh clone, CI).
+needs_data = pytest.mark.skipif(not RAW_DIR.exists(), reason="dataset not downloaded")
 
 
 @pytest.fixture(scope="module")

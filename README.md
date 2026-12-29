@@ -1,111 +1,118 @@
-# Classificação de Microestrutura de Aço (Bainita × Martensita)
+# Steel Microstructure Classification (Bainite × Martensite)
 
-Projeto de Computer Vision aplicado a Ciência dos Materiais: classificar micrografias de aço
-entre **Bainita** e **Martensita**, e medir se o modelo aprende a *fase* ou apenas o
-*microscópio* que capturou a imagem (*domain shift*).
+A Computer Vision project applied to Materials Science: classify steel micrographs as
+**Bainite** or **Martensite**, and measure whether the model learns the *phase* or just the
+*microscope* that captured the image (*domain shift*).
 
-> **Status:** em desenvolvimento. Data loader pronto; EDA em andamento.
-> Veja o [roadmap](#roadmap) e as [decisões documentadas](docs/README.md).
+> **Status:** in development. Data loader done; EDA in progress.
+> See the [roadmap](#roadmap) and the [documented decisions](docs/README.md) (in Portuguese;
+> translation in progress).
 
-## Pergunta central
+## Central question
 
-As micrografias foram capturadas da **mesma região** por **3 microscópios** e em várias
-configurações (abertura, exposição, filtro, objetiva). A cor e o contraste mudam muito entre
-equipamentos, sem relação com a fase. Então:
+The micrographs come from the **same 20 steel samples**, imaged by **3 microscopes** under
+several settings (aperture, exposure, filter, objective). Color and contrast change a lot
+between instruments, regardless of the phase. So:
 
-1. Um classificador treinado em um microscópio funciona em outro?
-2. Quais pré-processamentos (grayscale, normalização por imagem, CLAHE, augmentation)
-   reduzem essa dependência do equipamento?
+1. Does a classifier trained on one microscope work on another?
+2. Which preprocessing steps (grayscale, per-image normalization, CLAHE, augmentation)
+   reduce this dependence on the instrument?
 
 ## Dataset
 
-- **Fonte:** *A Systematically Designed Open-Access Dataset for Cross-Microscope Machine
+- **Source:** *A Systematically Designed Open-Access Dataset for Cross-Microscope Machine
   Learning Benchmarking in Complex Steel Microstructure Classification*, Zenodo,
   DOI [10.5281/zenodo.19851246](https://doi.org/10.5281/zenodo.19851246) (CC-BY 4.0)
-- **5.327 patches** de **20 amostras** de aço (`SampleIDHarm`, A–T)
-- **3 microscópios** (0, 1, 2) × **3 magnificações** (20x, 50x, 100x)
-- **Classes:** Bainita (2.477) e Martensita (2.850)
+- **5,327 patches** from **20 steel samples** (`SampleIDHarm`, A–T)
+- **3 microscopes** (0, 1, 2) × **3 magnifications** (20x, 50x, 100x)
+- **Classes:** Bainite (2,477) and Martensite (2,850)
 
-A mesma região física aparece em até 4 configurações de aquisição. Por isso o dataset tem
-**1.967 regiões físicas únicas**, não 5.327 exemplos independentes. Detalhes em
-[docs/01-dados-e-data-loader.md](docs/01-dados-e-data-loader.md).
+Within a microscope, the same physical region appears in up to 4 acquisition settings. The
+dataset therefore has **1,967 unique physical regions**, not 5,327 independent examples.
+Details in [docs/01-dados-e-data-loader.md](docs/01-dados-e-data-loader.md).
 
-## Decisões metodológicas principais
+## Key methodological decisions
 
-| Decisão | Por quê |
+| Decision | Why |
 |---|---|
-| Split agrupado por **amostra física** (`SampleIDHarm`), não por patch nem por `ID` | Patches da mesma amostra são correlacionados; separar por patch vaza informação e infla a acurácia |
-| Chave de região (`region_id`) com assert anti-vazamento | A mesma área aparece em várias configurações; nunca pode estar em dois splits |
-| Treino / validação / teste, com teste avaliado **uma única vez** | Validação guia as decisões; o teste mede o resultado final sem viés |
-| Normalização calculada **só no treino** | Evita vazamento de informação do teste |
-| Teste **cross-microscope** com as mesmas amostras do teste normal | Isola o efeito de trocar o equipamento |
-| Ablação com uma variável por vez e splits fixos | Permite atribuir cada ganho a uma mudança específica |
+| Split grouped by **physical sample** (`SampleIDHarm`), not by patch or by `ID` | Patches from the same sample are correlated; splitting by patch leaks information and inflates accuracy |
+| Region key (`region_id`) with an anti-leakage assert | The same area appears in several settings; it must never be in two splits |
+| Train / validation / test, with the test set evaluated **only once** | Validation guides the decisions; the test set measures the final result without bias |
+| Normalization statistics computed **on the training set only** | Avoids leaking information from the test set |
+| **Cross-microscope** test with the same samples as the regular test | Isolates the effect of changing the instrument |
+| Ablation with one variable at a time and fixed splits | Lets each gain be attributed to a specific change |
 
-## Estrutura
+## Structure
 
 ```
 steel-microstructure-cv/
 ├── README.md
-├── pyproject.toml / uv.lock     ← dependências (uv)
-├── docs/                        ← decisões e planos de cada bloco
-├── data/                        ← fora do Git
-│   ├── raw/                     ← dataset do Zenodo extraído aqui
+├── pyproject.toml / uv.lock     ← dependencies (uv)
+├── docs/                        ← decisions and plans for each block
+├── data/                        ← not in Git
+│   ├── raw/                     ← Zenodo dataset extracted here
 │   └── processed/
 ├── notebooks/
-│   └── 01_eda.ipynb             ← análise exploratória
+│   └── 01_eda.ipynb             ← exploratory data analysis
+├── reports/figures/             ← figures saved by the notebooks
+├── runs/                        ← experiment records (config, splits, metrics)
 ├── src/
-│   └── data_loader.py           ← metadados, splits, Dataset PyTorch
-└── models/                      ← checkpoints (fora do Git)
+│   ├── data_loader.py           ← metadata, splits, PyTorch Dataset
+│   ├── experiment.py            ← seeding and experiment tracking
+│   └── viz.py                   ← figure helpers
+├── tests/                       ← split leakage tests (pytest)
+└── models/                      ← checkpoints (not in Git)
 ```
 
-## Como reproduzir
+## How to reproduce
 
-Requer [uv](https://docs.astral.sh/uv/) e Python 3.14.
+Requires [uv](https://docs.astral.sh/uv/) and Python 3.14.
 
-1. Instale as dependências:
+1. Install the dependencies:
    ```bash
    uv sync
    ```
-2. Baixe o dataset do [Zenodo](https://doi.org/10.5281/zenodo.19851246) e extraia em
-   `data/raw/`, de forma que existam:
+2. Download the dataset from [Zenodo](https://doi.org/10.5281/zenodo.19851246) and extract it
+   into `data/raw/`, so that these exist:
    ```
    data/raw/Dataset_Patches_Microscope_Metadata.xlsx
-   data/raw/Dataset/<Amostra>_<Fase>_<n>/<arquivo>.png
+   data/raw/Dataset/<Sample>_<Phase>_<n>/<file>.png
    ```
-3. Rode o self-check do data loader:
+3. Run the data loader self-check and the tests:
    ```bash
    uv run python src/data_loader.py
+   uv run pytest
    ```
-4. Abra os notebooks:
+4. Open the notebooks:
    ```bash
    uv run jupyter lab
    ```
 
 ## Roadmap
 
-Plano completo, com a ordem das fases e a divisão de trabalho: [docs/00-plano.md](docs/00-plano.md).
+Full plan, with the phase order and the division of work: [docs/00-plano.md](docs/00-plano.md).
 
-- [x] Data loader: metadados, splits agrupados, `region_id`, Dataset PyTorch
-- [x] Infraestrutura: registro de experimentos em `runs/`, testes dos splits, seeds
-- [ ] EDA (`01_eda.ipynb`), incluindo decisão da resolução de entrada
-- [ ] Baseline clássico: Random Forest com features de textura + baseline só de intensidade
-- [ ] CNN (ResNet18, transfer learning): baseline grayscale + normalização global
-- [ ] Ablação: augmentation, normalização por imagem, CLAHE
-- [ ] Avaliação final: por configuração, consistência entre versões, cross-microscope, Grad-CAM
+- [x] Data loader: metadata, grouped splits, `region_id`, PyTorch Dataset
+- [x] Infrastructure: experiment tracking in `runs/`, split tests, seeds
+- [ ] EDA (`01_eda.ipynb`), including the input-resolution decision
+- [ ] Classical baseline: Random Forest on texture features + intensity-only baseline
+- [ ] CNN (ResNet18, transfer learning): grayscale baseline + global normalization
+- [ ] Ablation: augmentation, per-image normalization, CLAHE
+- [ ] Final evaluation: per setting, consistency across versions, cross-microscope, Grad-CAM
 
-## Resultados
+## Results
 
-*A preencher ao final da ablação.*
+*To be filled in at the end of the ablation.*
 
-| Experimento | Val | Test | Test cross | Consistência |
+| Experiment | Val | Test | Test cross | Consistency |
 |---|---|---|---|---|
-| Random Forest (textura) | | | | |
-| CNN baseline (gray + norm. global) | | | | |
+| Random Forest (texture) | | | | |
+| CNN baseline (gray + global norm.) | | | | |
 | + augmentation | | | | |
-| + normalização por imagem | | | | |
+| + per-image normalization | | | | |
 | + CLAHE | | | | |
 
-## Licença e citação
+## License and citation
 
-O dataset é distribuído sob CC-BY 4.0. Cite o trabalho original ao usar os dados
+The dataset is distributed under CC-BY 4.0. Cite the original work when using the data
 (DOI 10.5281/zenodo.19851246).
