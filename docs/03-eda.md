@@ -1,41 +1,73 @@
-# 03 — Análise exploratória (EDA)
+# 03 — Exploratory data analysis (EDA)
 
-**Status:** 🚧 Em andamento
-**Arquivos:** `notebooks/01_eda.ipynb`
-**Última atualização:** 2026-12-13
+**Status:** 🚧 In progress (notebook done; input-resolution decision open)
+**Files:** `notebooks/01_eda.ipynb`, `reports/figures/`
+**Last updated:** 2026-12-29
 
-## Contexto
-Conhecer os dados antes de modelar e produzir as figuras do README. A EDA também deve
-confirmar visualmente os achados do bloco [01](01-dados-e-data-loader.md) e justificar as
-decisões de pré-processamento do bloco [02](02-condicoes-de-aquisicao.md).
+## Context
+Get to know the data before modeling and produce the README figures. The EDA must also
+visually confirm the findings of block [01](01-data-and-data-loader.md) and justify the
+preprocessing decisions of block [02](02-acquisition-conditions.md).
 
-## Roteiro do notebook
+## Notebook outline
 
-| Seção | Pergunta a responder | Feito |
+| Section | Question to answer | Done |
 |---|---|---|
-| 1. Setup e carregamento | Quais colunas o `build_dataframe()` adiciona? | ☐ |
-| 2. Visão geral da planilha | Há tipos errados, nulos ou textos inconsistentes? | ☐ |
-| 3. Distribuição das classes | O dataset é balanceado no geral e por amostra? | ☐ |
-| 4. Microscópio × magnificação | Onde faltam dados? (heatmap) | ☐ |
-| 5. Hierarquia amostra → ROI → foto → patch | Qual o tamanho efetivo do dataset? | ☐ |
-| 6. Condições de aquisição × fase | Alguma configuração está ligada à fase? | ☐ |
-| 7. Imagens: por fase, mesma região nas 4 configurações, mesma amostra nos 3 microscópios | Dá para diferenciar as fases a olho? O grayscale basta? | ☐ |
-| 8. Estatísticas de intensidade | O brilho varia mais entre fases ou entre microscópios? | ☐ |
-| 9. Conferir o split | A proporção de fases é parecida entre os splits? | ☐ |
-| 10. Conclusões | — | ☐ |
+| 1. Setup and loading | Which columns does `build_dataframe()` add? | ✅ |
+| 2. Spreadsheet overview | Are there wrong types, nulls or inconsistent text? | ✅ |
+| 3. Class distribution | Is the dataset balanced overall and per sample? | ✅ |
+| 4. Microscope × magnification | Where is data missing? (heatmap) | ✅ |
+| 5. Hierarchy sample → ROI → photo → patch | What is the effective size of the dataset? | ✅ |
+| 6. Acquisition conditions × phase | Is any setting linked to the phase? | ✅ |
+| 7. Images: by phase, same region across 4 settings, same sample across 3 microscopes | Can the phases be told apart by eye? Is grayscale enough? | ✅ |
+| 8. Intensity statistics | Does brightness vary more between phases or between microscopes? | ✅ |
+| 9. Checking the split | Is the phase ratio similar across the splits? | ✅ |
+| 10. Conclusions | — | ✅ |
 
-## Decisões
+## Decisions
 
-### D1 — Heatmap anotado para microscópio × magnificação
-- **Decisão:** `sns.heatmap(crosstab, annot=True, fmt="d")`.
-- **Por quê:** duas variáveis categóricas com contagens; a cor destaca as combinações sem dados
-  (100x só no microscópio 1) e o desequilíbrio, e `annot` mantém os números.
-- **Alternativa descartada:** barras agrupadas. São melhores para comparar valores, mas os
-  zeros ficam invisíveis.
-- **Status:** Ativa
+### D1 — Annotated heatmap for microscope × magnification
+- **Decision:** `sns.heatmap(crosstab, annot=True, fmt="d")`.
+- **Why:** two categorical variables with counts; the color highlights the combinations with
+  no data (100x only on microscope 1) and the imbalance, and `annot` keeps the numbers.
+- **Discarded alternative:** grouped bars. Better for comparing values, but the zeros become
+  invisible.
+- **Status:** Active
 
-## Achados
-*A preencher conforme o notebook avança.*
+## Findings
+Source: `notebooks/01_eda.ipynb` (section in parentheses). Figures in `reports/figures/`.
 
-## Pendências
-- Salvar as figuras finais em `reports/figures/` para o README.
+- **Small effective dataset** (3, 5): 5,327 patches, but only 20 samples and 1,967 physical
+  regions. 14 of the 20 samples contain a single phase; only A, B, M, N, O and T have both.
+- **Resolution** (4): 20x patches are 96 px; 50x and 100x patches are 256 px. 100x exists
+  only on microscope 1 (`microscope_x_magnification.png`).
+- **Settings are not linked to the phase** (6), but **the microscopes share no setting**:
+  microscope 0 uses high/low aperture × DLF/no filter; microscope 1 a single medium aperture,
+  no filter; microscope 2 low/medium/high aperture, high/low exposure and DIC at 50x.
+- **The setting changes the appearance more than the phase** (7b): low aperture almost
+  erases the microstructure; the filter shifts the color (`same_region_settings.png`).
+- **The microscopes differ in texture and noise** (7c): microscope 1 is grainy and
+  saturated, microscope 2 grayish (`same_sample_microscopes.png`).
+- **Brightness and contrast identify the microscope, not the phase** (8): the range of
+  `mean_gray` is 0.114 between microscopes vs. 0.028 between phases (~4×); for `std_gray`,
+  0.053 vs. 0.009 (~6×). On microscope 1 the brightness relation between the phases is
+  **inverted** (Bainite 0.576 < Martensite 0.607, while microscopes 0 and 2 have
+  Bainite > Martensite) (`intensity_microscope_phase.png`).
+- **Uneven splits** (9): on the baseline subset (microscope 0, 20x, `seed=42`), train is
+  57% Martensite, validation 74% Martensite and test 69% Bainite. Always guessing Bainite
+  would score 69% accuracy on the test set.
+
+**Consequences for the next blocks:**
+- Metric: **balanced accuracy** (block 01, D3), with grouped cross-validation, because a
+  single fixed split is dominated by which 2–3 samples it draws.
+- The **intensity-only baseline** (block 04) and `test_cross` (block 07) directly measure the
+  brightness shortcut.
+- Per-image normalization and CLAHE (block 02, step 4) target exactly the brightness and
+  contrast differences found in section 8.
+
+## Open items
+- **Decide the input resolution** (96 native vs. 128; see block 00, phase 1) and record it as
+  D2 here.
+- Check whether the two clouds of microscope 0 in the intensity scatter plot are the two
+  filters (`FilterHarm`).
+- Add the final figures to the README.
