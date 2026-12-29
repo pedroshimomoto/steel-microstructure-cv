@@ -1,25 +1,25 @@
-# NN — Nome do bloco
+# NN — Block name
 
-**Status:** 📋 Planejado | 🚧 Em andamento | ✅ Concluído
-**Arquivos:** `src/...`, `notebooks/...`
-**Última atualização:** AAAA-MM-DD
+**Status:** 📋 Planned | 🚧 In progress | ✅ Done
+**Files:** `src/...`, `notebooks/...`
+**Last updated:** YYYY-MM-DD
 
-## Contexto
-Qual problema este bloco resolve e por que ele vem agora.
+## Context
+Which problem this block solves and why it comes now.
 
-## Decisões
+## Decisions
 
-### D1 — Título curto da decisão
-- **Decisão:** o que foi escolhido.
-- **Por quê:** a evidência ou o raciocínio.
-- **Alternativas descartadas:** o que mais foi considerado e por que não.
-- **Status:** Ativa | Substituída por Dn (data, motivo)
+### D1 — Short decision title
+- **Decision:** what was chosen.
+- **Why:** the evidence or the reasoning.
+- **Discarded alternatives:** what else was considered and why not.
+- **Status:** Active | Superseded by Dn (date, reason)
 
-## Achados
-Fatos descobertos nos dados ou nos experimentos, com a fonte de cada número.
+## Findings
+Facts found in the data or in the experiments, with the source of each number.
 
-## Verificação
-Como confirmar que o bloco funciona (comandos, asserts, gráficos).
+## Verification
+How to confirm that the block works (commands, asserts, plots).
 
-## Pendências
-O que ficou em aberto para os próximos blocos.
+## Open items
+What is left open for the next blocks.

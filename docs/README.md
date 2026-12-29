@@ -1,27 +1,26 @@
-# Documentação de decisões
+# Decision log
 
-Cada bloco do projeto tem um documento com **o que foi decidido, por quê e quais alternativas
-foram descartadas**. O objetivo é que qualquer pessoa (inclusive você daqui a 3 meses) entenda
-o raciocínio sem precisar reler o código ou o histórico de conversas.
+Each block of the project has a document with **what was decided, why, and which
+alternatives were discarded**. The goal is that anyone (including you, three months from now)
+can follow the reasoning without rereading the code or the conversation history.
 
-## Índice
+## Index
 
-| # | Bloco | Status |
+| # | Block | Status |
 |---|---|---|
-| 00 | [Plano do projeto](00-plano.md) | 🚧 Em andamento |
-| 01 | [Dados e data loader](01-dados-e-data-loader.md) | ✅ Concluído |
-| 02 | [Condições de aquisição e protocolo de ablação](02-condicoes-de-aquisicao.md) | 📋 Planejado |
-| 03 | [Análise exploratória (EDA)](03-eda.md) | 🚧 Em andamento |
+| 00 | [Project plan](00-plan.md) | 🚧 In progress |
+| 01 | [Data and data loader](01-data-and-data-loader.md) | ✅ Done |
+| 02 | [Acquisition conditions and ablation protocol](02-acquisition-conditions.md) | 📋 Planned |
+| 03 | [Exploratory data analysis (EDA)](03-eda.md) | 🚧 In progress |
 
-Próximos blocos previstos: `04-baseline-random-forest.md`, `05-cnn-baseline.md`,
-`06-ablacao.md`, `07-avaliacao-final.md`.
+Next planned blocks: `04-baseline-random-forest.md`, `05-cnn-baseline.md`,
+`06-ablation.md`, `07-final-evaluation.md`.
 
-## Convenções
+## Conventions
 
-- Um arquivo por bloco, numerado na ordem de desenvolvimento: `NN-nome-do-bloco.md`.
-- Comece copiando o [template](_template.md).
-- **Decisões não são apagadas.** Se uma decisão mudar, marque a antiga como
-  *Substituída* e registre a nova com a data e o motivo. O histórico do raciocínio também
-  tem valor.
-- Números citados (contagens, métricas) devem dizer de onde vieram: script, notebook ou
-  célula.
+- One file per block, numbered in development order: `NN-block-name.md`.
+- Start by copying the [template](_template.md).
+- **Decisions are never deleted.** If a decision changes, mark the old one as
+  *Superseded* and record the new one with the date and the reason. The history of the
+  reasoning has value too.
+- Quoted numbers (counts, metrics) must say where they came from: script, notebook or cell.
