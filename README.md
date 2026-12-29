@@ -5,8 +5,7 @@ A Computer Vision project applied to Materials Science: classify steel micrograp
 *microscope* that captured the image (*domain shift*).
 
 > **Status:** in development. Data loader done; EDA in progress.
-> See the [roadmap](#roadmap) and the [documented decisions](docs/README.md) (in Portuguese;
-> translation in progress).
+> See the [roadmap](#roadmap) and the [documented decisions](docs/README.md).
 
 ## Central question
 
@@ -29,7 +28,7 @@ between instruments, regardless of the phase. So:
 
 Within a microscope, the same physical region appears in up to 4 acquisition settings. The
 dataset therefore has **1,967 unique physical regions**, not 5,327 independent examples.
-Details in [docs/01-dados-e-data-loader.md](docs/01-dados-e-data-loader.md).
+Details in [docs/01-data-and-data-loader.md](docs/01-data-and-data-loader.md).
 
 ## Key methodological decisions
 
@@ -90,7 +89,7 @@ Requires [uv](https://docs.astral.sh/uv/) and Python 3.14.
 
 ## Roadmap
 
-Full plan, with the phase order and the division of work: [docs/00-plano.md](docs/00-plano.md).
+Full plan, with the phase order and the division of work: [docs/00-plan.md](docs/00-plan.md).
 
 - [x] Data loader: metadata, grouped splits, `region_id`, PyTorch Dataset
 - [x] Infrastructure: experiment tracking in `runs/`, split tests, seeds
