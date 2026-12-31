@@ -4,7 +4,7 @@ A Computer Vision project applied to Materials Science: classify steel micrograp
 **Bainite** or **Martensite**, and measure whether the model learns the *phase* or just the
 *microscope* that captured the image (*domain shift*).
 
-> **Status:** in development. Data loader done; EDA in progress.
+> **Status:** in development. Data loader and EDA done; classical baseline next.
 > See the [roadmap](#roadmap) and the [documented decisions](docs/README.md).
 
 ## Central question
@@ -93,7 +93,7 @@ Full plan, with the phase order and the division of work: [docs/00-plan.md](docs
 
 - [x] Data loader: metadata, grouped splits, `region_id`, PyTorch Dataset
 - [x] Infrastructure: experiment tracking in `runs/`, split tests, seeds
-- [ ] EDA (`01_eda.ipynb`), including the input-resolution decision
+- [x] EDA (`01_eda.ipynb`), including the input-resolution decision (128 px)
 - [ ] Classical baseline: Random Forest on texture features + intensity-only baseline
 - [ ] CNN (ResNet18, transfer learning): grayscale baseline + global normalization
 - [ ] Ablation: augmentation, per-image normalization, CLAHE

@@ -2,7 +2,7 @@
 
 **Status:** 🚧 In progress
 **Files:** all (overview)
-**Last updated:** 2026-12-29
+**Last updated:** 2026-12-30
 
 ## Context
 Blocks 01–03 define the data, the ablation protocol and the EDA. This document sets **the
@@ -14,7 +14,7 @@ code and AI-generated code**. Each phase has its own document with the detailed 
 | Phase | Block | Deliverable | Status |
 |---|---|---|---|
 | 0 | Infrastructure | Experiment tracking in `runs/`, `pytest` split tests, `reports/figures/`, seeds | ✅ |
-| 1 | [03 — EDA](03-eda.md) | Complete notebook, README figures, input-resolution decision | 🚧 |
+| 1 | [03 — EDA](03-eda.md) | Complete notebook, README figures, input-resolution decision | ✅ |
 | 2 | 04 — Classical baseline | Texture (LBP/GLCM) + RF/LogReg, grouped CV, intensity-only baseline | 📋 |
 | 3 | 05 — CNN baseline | Config-driven `src/train.py`, ResNet18, grouped CV | 📋 |
 | 4 | 06 — Ablation | Ablation table following the [block 02 protocol](02-acquisition-conditions.md) | 📋 |

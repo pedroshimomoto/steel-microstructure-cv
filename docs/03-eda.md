@@ -1,8 +1,8 @@
 # 03 — Exploratory data analysis (EDA)
 
-**Status:** 🚧 In progress (notebook done; input-resolution decision open)
+**Status:** ✅ Done
 **Files:** `notebooks/01_eda.ipynb`, `reports/figures/`
-**Last updated:** 2026-12-29
+**Last updated:** 2026-12-30
 
 ## Context
 Get to know the data before modeling and produce the README figures. The EDA must also
@@ -32,6 +32,13 @@ preprocessing decisions of block [02](02-acquisition-conditions.md).
   no data (100x only on microscope 1) and the imbalance, and `annot` keeps the numbers.
 - **Discarded alternative:** grouped bars. Better for comparing values, but the zeros become
   invisible.
+- **Status:** Active
+
+### D2 — Input resolution for the 20x experiments
+- **Decision:** `image_size=128`, bilinear upscaling (96 → 128), applied in `SteelMicrostructureDataset` and
+  `compute_normalization_stats` (both must use the same size).
+- **Why:** It gives a 4×4 final feature map and costs only ~1.7× more than 96 (0.5 vs. 0.3 min/epoch). 224, by contrast, costs 1.4 min/epoch. (source: timing of ResNet18 training steps on this CPU, batch 32)
+- **Discarded alternatives:** `96`: the 3x3 map is small for Grad-CAM, and scale is more different from ImageNet pre-training. `224`: costs ~2.8× more than 128, for a gain that the ablation can test later.
 - **Status:** Active
 
 ## Findings
@@ -66,8 +73,6 @@ Source: `notebooks/01_eda.ipynb` (section in parentheses). Figures in `reports/f
   contrast differences found in section 8.
 
 ## Open items
-- **Decide the input resolution** (96 native vs. 128; see block 00, phase 1) and record it as
-  D2 here.
 - Check whether the two clouds of microscope 0 in the intensity scatter plot are the two
   filters (`FilterHarm`).
 - Add the final figures to the README.

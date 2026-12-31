@@ -11,7 +11,7 @@ can follow the reasoning without rereading the code or the conversation history.
 | 00 | [Project plan](00-plan.md) | 🚧 In progress |
 | 01 | [Data and data loader](01-data-and-data-loader.md) | ✅ Done |
 | 02 | [Acquisition conditions and ablation protocol](02-acquisition-conditions.md) | 📋 Planned |
-| 03 | [Exploratory data analysis (EDA)](03-eda.md) | 🚧 In progress |
+| 03 | [Exploratory data analysis (EDA)](03-eda.md) | ✅ Done |
 
 Next planned blocks: `04-baseline-random-forest.md`, `05-cnn-baseline.md`,
 `06-ablation.md`, `07-final-evaluation.md`.

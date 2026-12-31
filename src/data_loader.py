@@ -241,14 +241,14 @@ def load_image(path: Path | str, grayscale: bool = True, image_size: int | None 
 
 
 def compute_normalization_stats(
-    train_df: pd.DataFrame, grayscale: bool = True, image_size: int | None = 224
+    train_df: pd.DataFrame, grayscale: bool = True, image_size: int | None = 128
 ) -> tuple[list[float], list[float]]:
     """Per-channel mean/std. Call it on the TRAIN split only to avoid leakage."""
     total = sq_total = None
     n_pixels = 0
     for path in train_df["path"]:
         arr = load_image(path, grayscale, image_size).astype(np.float64)
-        flat = arr.reshape(-1, arr.shape[-1]) # one row per pixel, one column per channel (e.g. 224 x 224 -> 50,176 rows)
+        flat = arr.reshape(-1, arr.shape[-1]) # one row per pixel, one column per channel (e.g. 128 x 128 -> 16,384 rows)
         total = flat.sum(0) if total is None else total + flat.sum(0) # per-channel sum for this image, accumulated over images
         sq_total = (flat ** 2).sum(0) if sq_total is None else sq_total + (flat ** 2).sum(0) # same with squares, needed for the variance
         n_pixels += flat.shape[0] # rows = pixels in this image
@@ -268,7 +268,7 @@ class SteelMicrostructureDataset(Dataset):
     def __init__(
         self,
         df: pd.DataFrame,
-        image_size: int | None = 224,
+        image_size: int | None = 128,  # docs/03-eda.md, D2
         grayscale: bool = True,
         out_channels: int | None = None,
         mean: Iterable[float] | None = None,
@@ -328,6 +328,6 @@ if __name__ == "__main__":
     for name, part in splits.items():
         print(describe_split(name, part))
 
-    ds = SteelMicrostructureDataset(train, image_size=224, grayscale=True)
+    ds = SteelMicrostructureDataset(train, image_size=128, grayscale=True)
     x, y = ds[0]
     print(f"\nSample tensor: shape={tuple(x.shape)} dtype={x.dtype} range=[{x.min():.3f}, {x.max():.3f}] label={y}")
